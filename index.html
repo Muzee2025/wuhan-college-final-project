@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>武汉学院 · 明德创新，解行并进</title>
+    <meta name="description" content="武汉学院校园主题网站 —— 家国情怀、国际视野、全人发展">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- 这行必须放在 CSS 之后、body 之前：
+         它给 <html> 加上 .js 类，CSS 里所有"先隐藏、等 JS 显示"的样式
+         都只在 .js 存在时才生效。
+         这样万一 JS 出错或被禁用，内容仍然正常显示，不会白屏。 -->
+    <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+
+<!-- JS 被禁用时才会显示：告诉人为什么后面的图块是空的 -->
+<noscript>
+    <p class="noscript-tip">
+        这个页面的图片墙和时间轴需要 JavaScript 才能渲染出来，
+        请在浏览器设置里启用 JavaScript 后刷新。
+    </p>
+</noscript>
+
+<!-- ============================================================
+     飘落花瓣画布（全站背景特效，只在首屏可见时播放）
+     ============================================================ -->
+<canvas id="petal-canvas" aria-hidden="true"></canvas>
+
+<!-- ============================================================
+     顶部导航
+     ============================================================ -->
+<!-- 顶部滚动进度条：宽度由 JS 按"已滚比例"设置 -->
+<div class="scroll-progress" id="scroll-progress"></div>
+
+<header class="nav" id="nav">
+    <a href="#home" class="nav__logo">
+        <span class="nav__logo-cn">武汉学院</span>
+        <span class="nav__logo-en">WUHAN COLLEGE</span>
+    </a>
+
+    <nav class="nav__menu" id="nav-menu">
+        <ul class="nav__list">
+            <li><a href="#home"    class="nav__link is-active" data-nav>首页</a></li>
+            <li><a href="#scenery" class="nav__link" data-nav>武院八景</a></li>
+            <li><a href="#live"    class="nav__link" data-nav>栖居武院</a></li>
+            <li><a href="#food"    class="nav__link" data-nav>食味武院</a></li>
+            <li><a href="#history" class="nav__link" data-nav>校园文脉</a></li>
+        </ul>
+    </nav>
+</header>
+
+<main>
+
+<!-- ============================================================
+     1. 首页 Hero
+     ============================================================ -->
+<section class="hero" id="home">
+    <div class="hero__bg" id="hero-bg">
+        <div class="hero__bg-img"></div>
+    </div>
+    <div class="hero__veil"></div>
+
+    <div class="hero__inner">
+        <p class="hero__tag hero-anim">公益办学 · 黄家湖畔</p>
+
+        <h1 class="hero__title hero-anim">
+            <span class="hero__title-cn">武汉学院</span>
+            <span class="hero__title-en">WUHAN COLLEGE</span>
+        </h1>
+
+        <p class="hero__motto hero-anim">明德创新 &nbsp;·&nbsp; 解行并进</p>
+        <p class="hero__desc hero-anim">
+            两面环湖，斗拱中国红<br>
+            一所不取回报的非营利性公益大学
+        </p>
+
+        <a href="#scenery" class="btn hero-anim">
+            <span>探索校园</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor"
+                      stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </a>
+    </div>
+
+    <div class="hero__scroll">
+        <span>向下滚动</span>
+        <i class="hero__scroll-line"></i>
+    </div>
+</section>
+
+<!-- ============================================================
+     2. 武院八景 · 3D 卡片轮播
+     ============================================================ -->
+<section class="section section--scenery" id="scenery">
+    <div class="sec-head">
+        <p class="sec-head__tag reveal">SCENERY</p>
+        <h2 class="sec-head__title reveal" data-delay="1">武院八景</h2>
+        <p class="sec-head__desc reveal" data-delay="2">
+            何镜堂院士领衔规划，斗拱与中国红落笔成景<br>
+            点开任意一张卡片，看这一景的来处与看点
+        </p>
+    </div>
+
+    <!-- 轮播舞台：JS 会把卡片摆成弧形 -->
+    <div class="carousel" id="carousel">
+        <div class="carousel__stage" id="carousel-stage"></div>
+
+        <button class="carousel__arrow carousel__arrow--prev" id="carousel-prev" type="button" aria-label="上一张">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor"
+                      stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </button>
+        <button class="carousel__arrow carousel__arrow--next" id="carousel-next" type="button" aria-label="下一张">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor"
+                      stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </button>
+
+        <div class="carousel__dots" id="carousel-dots"></div>
+    </div>
+
+    <p class="carousel__hint">‹ 拖动切换 ›</p>
+</section>
+
+<!-- ============================================================
+     3. 栖居武院 · 左文右图（sticky 文字 + 滚动图片流）
+     ============================================================ -->
+<section class="section section--live" id="live">
+    <div class="live">
+        <!-- 左侧：钉住不动的文字 -->
+        <aside class="live__aside">
+            <div class="live__aside-inner">
+                <p class="sec-head__tag">RESIDENCE</p>
+                <h2 class="live__title">栖居<br>武院</h2>
+                <p class="live__lead">
+                    宿舍楼以花草为名 ——<br>
+                    兰蕙斋、竹枫斋、桂檀斋、松柏斋。
+                </p>
+                <p class="live__lead">
+                    四人间，一年四季都有人陪你熄灯。<br>
+                    这是四年里最日常，也最安心的一段日子。
+                </p>
+
+                <ul class="live__facts">
+                    <li><b>上床下桌</b><span>书桌、衣柜、储物一体</span></li>
+                    <li><b>独立卫浴</b><span>淋浴与卫生间分区</span></li>
+                    <li><b>公共配套</b><span>扫码洗衣机 · 阳台晾晒</span></li>
+                </ul>
+
+                <p class="live__note">↓ 继续向下，走进宿舍</p>
+            </div>
+        </aside>
+
+        <!-- 右侧：纵向图片流（JS 渲染） -->
+        <div class="live__stream" id="live-stream"></div>
+    </div>
+</section>
+
+<!-- ============================================================
+     4. 食味武院 · 便当盒网格
+     ============================================================ -->
+<section class="section section--food" id="food">
+    <div class="sec-head">
+        <p class="sec-head__tag reveal">DINING</p>
+        <h2 class="sec-head__title reveal" data-delay="1">食味武院</h2>
+        <p class="sec-head__desc reveal" data-delay="2">
+            楚园与汉园，一楼到二楼<br>
+            从竹笼焖面到港式瓦罐饭，总有一口热的等你
+        </p>
+    </div>
+
+    <!-- 筛选标签 -->
+    <div class="food__filters" id="food-filters">
+        <button class="food__filter is-active" type="button" data-filter="all">全部</button>
+        <button class="food__filter" type="button" data-filter="chuyuan">楚园食堂</button>
+        <button class="food__filter" type="button" data-filter="hanyuan">汉园食堂</button>
+        <button class="food__filter" type="button" data-filter="street">商业街</button>
+    </div>
+
+    <!-- 便当盒网格（JS 渲染） -->
+    <div class="food__grid" id="food-grid"></div>
+</section>
+
+<!-- ============================================================
+     5. 校园文脉 · 竖向时间轴
+     ============================================================ -->
+<section class="section section--history" id="history">
+    <div class="sec-head">
+        <p class="sec-head__tag reveal">HISTORY</p>
+        <h2 class="sec-head__title reveal" data-delay="1">校园文脉</h2>
+        <p class="sec-head__desc reveal" data-delay="2">
+            从南湖之滨到黄家湖畔，二十余年，一路走来
+        </p>
+    </div>
+
+    <div class="timeline" id="timeline">
+        <!-- 中轴金线：JS 会随滚动改变高度 -->
+        <div class="timeline__axis">
+            <div class="timeline__axis-fill" id="timeline-fill"></div>
+        </div>
+        <!-- 节点（JS 渲染） -->
+        <div class="timeline__items" id="timeline-items"></div>
+    </div>
+</section>
+
+</main>
+
+<!-- ============================================================
+     页脚
+     ============================================================ -->
+<footer class="footer">
+    <div class="footer__info">
+        <div class="footer__col">
+            <h3>武汉学院</h3>
+            <p>武汉市江夏区黄家湖大道 333 号</p>
+            <p>两面环湖 · 地铁 8 号线直达东门</p>
+        </div>
+        <div class="footer__col">
+            <h3>页面导航</h3>
+            <a href="#home">首页</a>
+            <a href="#scenery">武院八景</a>
+            <a href="#live">栖居武院</a>
+            <a href="#food">食味武院</a>
+            <a href="#history">校园文脉</a>
+        </div>
+        <div class="footer__col">
+            <h3>关于本页</h3>
+            <p>课程作业 · 非学校官方页面</p>
+            <p>图片素材来源于网络</p>
+            <p>背景音乐来自 Pixabay（免版税）</p>
+            <p>仅供学习交流使用</p>
+        </div>
+    </div>
+
+    <!-- 收尾大字用的是「办学使命」（明师 · 明生 · 明校），
+         不是校训 —— 校训已经在首屏出现过一次，
+         这里换一句，页面从头到尾不重复同一句话。 -->
+    <div class="footer__motto">
+        <span>明师</span>
+        <span class="footer__motto-dot">·</span>
+        <span>明生</span>
+        <span class="footer__motto-dot">·</span>
+        <span>明校</span>
+    </div>
+    <p class="footer__motto-cap">办 学 使 命</p>
+
+    <p class="footer__copy">© 2025 武汉学院校园主题网站 · 前端课程期末作业</p>
+</footer>
+
+<!-- ============================================================
+     详情浮层（两处共用一个组件）
+     ------------------------------------------------------------
+     八景点卡片、食味点格子，都是这里的一套：
+     面板从被点的地方长出来，铺成一面大的。
+
+     两个浮层为什么分成两段写、而不是配出一份 HTML：
+     里面填的内容结构不一样 —— 八景是「看点」一句一条，
+     食味是「菜名 + 口感」两行一条，还要多一句提醒。
+     结构不同，就老老实实写两份空壳；样式和动画仍然是同一套
+     类名（.viewer），JS 也是同一个函数建出来的。
+
+     为什么放在 <body> 下、不放进 .carousel 里：
+     .carousel 上有 perspective（为了 3D），它会成为 position: fixed
+     的「包含块」，浮层就会被关在轮播那一块区域里，铺不满屏幕。
+     ============================================================ -->
+
+<!-- 八景 -->
+<div class="viewer viewer--spot" id="spot" aria-hidden="true">
+    <div class="viewer__backdrop" data-close="spot"></div>
+
+    <div class="viewer__panel" role="dialog" aria-modal="true" aria-labelledby="spot-name">
+        <button class="viewer__close" id="spot-close" type="button" data-close="spot" aria-label="关闭">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor"
+                      stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+        </button>
+
+        <!-- 图。故意不写 src，第一次点开时才由 JS 赋值，
+             否则浏览器会在页面加载时就去请求一张空图，控制台里多一条假报错 -->
+        <div class="viewer__media">
+            <img class="viewer__img" id="spot-img" alt="" draggable="false">
+            <span class="viewer__tag" id="spot-tag"></span>
+        </div>
+
+        <!-- 文字。篇幅长了在这一栏里单独滚动，不带动背后的整页 -->
+        <div class="viewer__body">
+            <p class="viewer__index" id="spot-index"></p>
+            <h3 class="viewer__name" id="spot-name"></h3>
+            <div class="viewer__intro" id="spot-intro"></div>
+            <p class="viewer__points-title">看 点</p>
+            <ul class="viewer__points" id="spot-points"></ul>
+        </div>
+    </div>
+</div>
+
+<!-- 食味 -->
+<div class="viewer viewer--dish" id="dish" aria-hidden="true">
+    <div class="viewer__backdrop" data-close="dish"></div>
+
+    <div class="viewer__panel" role="dialog" aria-modal="true" aria-labelledby="dish-name">
+        <button class="viewer__close" id="dish-close" type="button" data-close="dish" aria-label="关闭">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor"
+                      stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+        </button>
+
+        <div class="viewer__media">
+            <img class="viewer__img" id="dish-img" alt="" draggable="false">
+            <span class="viewer__tag" id="dish-place"></span>
+        </div>
+
+        <div class="viewer__body">
+            <p class="viewer__index" id="dish-index"></p>
+            <h3 class="viewer__name" id="dish-name"></h3>
+            <div class="viewer__intro" id="dish-intro"></div>
+            <p class="viewer__points-title">招 牌</p>
+            <ul class="viewer__points" id="dish-menu"></ul>
+            <p class="viewer__tip" id="dish-tip"></p>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     背景音乐
+     ------------------------------------------------------------
+     一首 <audio> + 一个开关按钮，就是全部。
+
+     为什么 src 写成相对路径、不放外链：
+     这个页面是要「双击 index.html 就能看」的，外链在没网时
+     就废了。音频和图片一样，必须跟着项目一起走。
+
+     preload="none"：页面一打开不去抢那 4.6MB 的带宽，
+     等真的要点播了（首次点击或滚动）才开始加载。
+     否则首屏的图片会和音乐抢流量，图片会慢一拍。
+
+     loop：交给浏览器原生循环。这首曲子首尾都是静音，
+     接回去听不出断点，所以不需要自己在 JS 里掐时间。
+
+     按钮默认是「关闭」态 —— 不是忘了开，是故意的：
+     浏览器不允许页面一打开就出声（Chrome 和 Safari 都会拦），
+     而且从礼貌上讲也不该突然响。真正的播放由 JS 在用户
+     第一次点击或滚动之后触发，见 main.js 第 11 节。
+     ============================================================ -->
+<audio id="bgm" src="music/ada79452-meditation-stress-reduction-yoga-and-sleep-127566.mp3"
+       loop preload="none"></audio>
+
+<button class="bgm" id="bgm-toggle" type="button" aria-label="播放背景音乐" aria-pressed="false">
+    <!-- 两个图标叠在同一个按钮里，靠 .is-playing 切换显示哪一个。
+         不用一个图标切样式，是因为「有斜线」和「没斜线」是两条
+         不同的路径，用 CSS 画斜线反而更绕。 -->
+    <svg class="bgm__on" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+        <path d="M4 9.5h3.2L12 5.4v13.2L7.2 14.5H4z" fill="currentColor"/>
+        <path d="M15.6 9.1a4 4 0 0 1 0 5.8M18.1 6.6a7.4 7.4 0 0 1 0 10.8"
+              fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <svg class="bgm__off" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+        <path d="M4 9.5h3.2L12 5.4v13.2L7.2 14.5H4z" fill="currentColor"/>
+        <path d="M15.8 9.4l4.6 5.2M20.4 9.4l-4.6 5.2"
+              fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+</button>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

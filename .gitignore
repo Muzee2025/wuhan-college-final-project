@@ -1,0 +1,19 @@
+# macOS 自动生成的目录索引文件，不属于项目内容
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# 编辑器 / IDE 的本地配置
+.vscode/
+.idea/
+*.swp
+*~
+
+# 依赖和构建产物（这个项目其实没用，留着以防以后加了什么工具）
+node_modules/
+dist/
+build/
+
+# 本地临时文件
+*.log
