@@ -1,0 +1,44 @@
+MIT License
+
+Copyright (c) 2025 Muzee2025
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+
+关于素材（不在 MIT 协议覆盖范围内）
+
+上面这份 MIT 协议只覆盖本仓库里的源代码，也就是 index.html、css/、js/
+这三个部分。
+
+以下内容不属于本仓库作者所有，因此不在 MIT 协议的覆盖范围内：
+
+- assets/img/ 目录下的照片
+  这些照片来自小红书，版权归各位原拍摄者所有。本仓库仅出于课程作业的
+  学习目的引用，未获得商业使用授权。
+
+- music/ 目录下的音频
+  曲目来自 Pixabay，遵循 Pixabay License（可免费用于商业用途、无需署名）。
+  具体条款见 https://pixabay.com/service/license-summary/
+
+- picture/ 与 campus-life- picture/ 目录
+  压缩前的原始素材，来源同 assets/img/。
+
+如果你想把本项目用于课程作业之外的用途（例如放进作品集、用于商业项目），
+请自行替换这些素材，或向原作者取得授权。源代码部分可以自由使用。

@@ -42,6 +42,61 @@
      谁先初始化都不会出问题：用一个之前先判断有没有。 */
   const app = {};
 
+  /* ------------------------------------------------------------
+     图片原始尺寸表
+     ------------------------------------------------------------
+     给 <img> 补 width / height 属性用。值是每张图的真实像素尺寸。
+
+     为什么需要：
+     浏览器拿到 width/height 后，在图片解码完成之前就知道它的宽高比，
+     可以提前把位置留出来。否则图片加载完成的瞬间可能引起一次重排。
+
+     注意：本项目里加这两个属性**不会改变任何视觉效果**。
+     因为 CSS 里已经写了
+         img { width: 100%; height: 100%; object-fit: cover }
+     图片的实际显示尺寸由容器决定，属性里的数字只作为「原始比例」的参考。
+     换句话说，这是给浏览器的提示，不是布局依据。
+
+     为什么放在 main.js 而不是 data.js：
+     data.js 是内容数据，每条记录讲的是「这一景是什么」。
+     宽高属于图片文件自身的属性，混进内容数据里会让那 8 条、8 条、6 条
+     记录每条都多两个纯技术性的数字，读起来更费劲。
+     单独一张表，改图片时只动这一处。
+     ------------------------------------------------------------ */
+  const IMG_SIZE = {
+    'food-chuyuan-1.jpg': [915, 675],
+    'food-chuyuan-2.jpg': [940, 670],
+    'food-dish.jpg': [825, 1100],
+    'food-hanyuan.jpg': [860, 460],
+    'food-street.jpg': [1100, 825],
+    'food-xiangcai.jpg': [465, 452],
+    'hero-gate.jpg': [1920, 866],
+    'life-balcony.jpg': [1100, 825],
+    'life-corridor.jpg': [825, 1100],
+    'life-dorm-bath.jpg': [1100, 825],
+    'life-dorm-bed.jpg': [1100, 825],
+    'life-dorm-gate.jpg': [825, 1100],
+    'life-dorm-room.jpg': [825, 1100],
+    'life-dorm-wash.jpg': [825, 1100],
+    'life-laundry.jpg': [1100, 825],
+    'view-bridge.jpg': [1300, 736],
+    'view-lake.jpg': [731, 1300],
+    'view-library.jpg': [1300, 647],
+    'view-pavilion.jpg': [1300, 721],
+    'view-penguin.jpg': [1300, 649],
+    'view-pyramid.jpg': [979, 1300],
+    'view-snow.jpg': [1300, 649],
+    'view-tower.jpg': [731, 1300]
+  };
+
+  /** 从路径里取出文件名，查尺寸表，拼成 width/height 属性字符串 */
+  function sizeAttrs(src) {
+    const name = String(src).split('/').pop();
+    const dim = IMG_SIZE[name];
+    // 查不到就返回空字符串：宁可少两个属性，也不要写错尺寸
+    return dim ? `width="${dim[0]}" height="${dim[1]}"` : '';
+  }
+
   /* ============================================================
      2. 导航
      ------------------------------------------------------------
@@ -199,7 +254,7 @@
       card.setAttribute('aria-label', `打开「${item.name}」详情`);
       card.innerHTML = `
         <div class="card__media">
-          <img src="${item.img}" alt="${item.name}" draggable="false" loading="lazy">
+          <img src="${item.img}" ${sizeAttrs(item.img)} alt="${item.name}" draggable="false" loading="lazy">
         </div>
         <div class="card__body">
           <span class="card__tag">${item.tag}</span>
@@ -447,7 +502,7 @@
 
       el.innerHTML = `
         <div class="live-item__media">
-          <img src="${item.img}" alt="${item.title}" loading="lazy">
+          <img src="${item.img}" ${sizeAttrs(item.img)} alt="${item.title}" loading="lazy">
         </div>
         <div class="live-item__body">
           <span class="live-item__label">${item.label}</span>
@@ -491,7 +546,7 @@
          aria-hidden 掉：它纯粹是视觉提示，屏幕阅读器读一遍
          上面的 aria-label 就够了，不用把图标再念一次。 */
       el.innerHTML = `
-        <img src="${item.img}" alt="${item.name}" loading="lazy">
+        <img src="${item.img}" ${sizeAttrs(item.img)} alt="${item.name}" loading="lazy">
         <div class="food-item__veil"></div>
         <span class="food-item__zoom" aria-hidden="true">⤢</span>
         <div class="food-item__body">

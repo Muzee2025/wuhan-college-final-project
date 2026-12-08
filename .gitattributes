@@ -1,0 +1,19 @@
+# 统一换行符，避免 Windows 上 clone 下来出现 CRLF 导致的怪异问题
+* text=auto eol=lf
+
+# 这些是二进制文件，不能被当成文本处理（否则 git 可能试图转换换行符，损坏文件）
+*.jpg  binary
+*.jpeg binary
+*.png  binary
+*.gif  binary
+*.webp binary
+*.mp3  binary
+*.ico  binary
+
+# SVG 是文本，但也要统一换行符
+*.svg text eol=lf
+
+# GitHub 语言统计：这个项目是纯前端，不希望它被误判成别的语言
+*.html linguist-detectable=true
+*.css  linguist-detectable=true
+*.js   linguist-detectable=true
